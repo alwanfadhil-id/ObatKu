@@ -30,22 +30,46 @@ export default function Toast() {
     if (toasts.length === 0) return null;
 
     return (
-        <div className="fixed top-4 right-4 z-50 flex flex-col gap-3 min-w-[300px]">
+        <div className="fixed top-6 right-6 z-[9999] flex flex-col gap-4 min-w-[320px] max-w-md">
             {toasts.map(toast => (
                 <div
                     key={toast.id}
-                    className={`flex items-start gap-3 p-4 rounded-xl shadow-2xl border backdrop-blur-sm
-                        animate-slide-in cursor-pointer transition-all duration-300
+                    className={`relative flex items-center gap-4 p-5 rounded-2xl shadow-[0_20px_50px_rgba(0,0,0,0.3)] border backdrop-blur-xl
+                        animate-slide-in cursor-pointer transition-all duration-500 hover:scale-[1.02] group overflow-hidden
                         ${toast.type === 'success'
-                            ? 'bg-emerald-900/90 border-emerald-500/40 text-emerald-100'
-                            : 'bg-red-900/90 border-red-500/40 text-red-100'
+                            ? 'bg-emerald-950/80 border-emerald-500/30'
+                            : 'bg-rose-950/80 border-rose-500/30'
                         }`}
                     onClick={() => dismiss(toast.id)}
                 >
-                    <span className="text-xl mt-0.5 flex-shrink-0">
-                        {toast.type === 'success' ? '✓' : '✕'}
-                    </span>
-                    <p className="text-sm font-medium leading-relaxed">{toast.message}</p>
+                    {/* Decorative accent line */}
+                    <div className={`absolute top-0 left-0 w-1.5 h-full ${toast.type === 'success' ? 'bg-emerald-500' : 'bg-rose-500'}`} />
+                    
+                    <div className={`w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 border transition-transform group-hover:rotate-12
+                        ${toast.type === 'success' 
+                            ? 'bg-emerald-500/20 border-emerald-500/20 text-emerald-400' 
+                            : 'bg-rose-500/20 border-rose-500/20 text-rose-400'
+                        }`}
+                    >
+                        {toast.type === 'success' ? (
+                            <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" /></svg>
+                        ) : (
+                            <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M6 18L18 6M6 6l12 12" /></svg>
+                        )}
+                    </div>
+
+                    <div className="flex-1 pr-2">
+                        <h4 className={`text-[10px] font-black uppercase tracking-[0.2em] mb-1 
+                            ${toast.type === 'success' ? 'text-emerald-400' : 'text-rose-400'}`}
+                        >
+                            {toast.type === 'success' ? 'System Success' : 'Otoritas Error'}
+                        </h4>
+                        <p className="text-sm font-bold text-slate-100 leading-tight tracking-tight uppercase">{toast.message}</p>
+                    </div>
+
+                    <button className="text-slate-600 hover:text-white transition-colors">
+                        <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
+                    </button>
                 </div>
             ))}
         </div>

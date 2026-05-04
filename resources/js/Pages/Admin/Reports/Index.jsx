@@ -1,11 +1,13 @@
 import AdminLayout from '@/Layouts/AdminLayout';
 import { Head, router } from '@inertiajs/react';
+import Flatpickr from 'react-flatpickr';
+import { Indonesian } from 'flatpickr/dist/l10n/id.js';
+import monthSelectPlugin from 'flatpickr/dist/plugins/monthSelect/index.js';
 
 export default function ReportsIndex({ sales, summary, topProducts }) {
     const fmt = (n) => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(n);
 
-    const handleFilterChange = (e) => {
-        const { name, value } = e.target;
+    const handleFilterChange = (name, value) => {
         router.get(route('admin.reports.index'), {
             period: name === 'period' ? value : summary.period,
             month: name === 'month' ? value : summary.month,
@@ -13,34 +15,102 @@ export default function ReportsIndex({ sales, summary, topProducts }) {
     };
 
     return (
-        <AdminLayout header="Laporan Penjualan">
+        <AdminLayout header="Arsip Laporan Penjualan">
             <Head title="Laporan" />
 
-            <div className="flex gap-4 mb-6 bg-slate-900 p-4 rounded-2xl border border-slate-800 no-print">
-                <div>
-                    <label className="block text-xs font-medium text-slate-400 mb-1">Tipe Laporan</label>
-                    <select name="period" value={summary.period} onChange={handleFilterChange} className="bg-slate-800 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-slate-100 focus:border-cyan-500">
-                        <option value="daily">Harian (Per Bulan)</option>
-                        <option value="monthly">Bulanan (Per Tahun)</option>
-                    </select>
-                </div>
-                <div>
-                    <label className="block text-xs font-medium text-slate-400 mb-1">Periode</label>
-                    {summary.period === 'daily' ? (
-                        <input type="month" name="month" value={summary.month} onChange={handleFilterChange} className="bg-slate-800 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-slate-100 focus:border-cyan-500" />
-                    ) : (
-                        <select name="month" value={summary.month.substring(0, 4)} onChange={(e) => handleFilterChange({ target: { name: 'month', value: `${e.target.value}-01` }})} className="bg-slate-800 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-slate-100 focus:border-cyan-500">
-                            {[0, 1, 2, 3].map(y => {
-                                const year = new Date().getFullYear() - y;
-                                return <option key={year} value={year}>{year}</option>
-                            })}
-                        </select>
-                    )}
-                </div>
-                <div className="ml-auto flex items-end">
-                    <button onClick={() => window.print()} className="px-5 py-2.5 rounded-xl font-bold bg-slate-800 text-slate-200 hover:bg-slate-700 transition-colors border border-slate-700 flex items-center gap-2">
-                        🖨️ Cetak
-                    </button>
+            {/* Filter Toolbar — Clinical Control Center */}
+            <div className="bg-[#0f172a] border border-slate-800 rounded-[2.5rem] p-8 mb-10 shadow-2xl relative no-print">
+                <div className="absolute top-0 right-0 w-32 h-32 bg-blue-600/5 rounded-full -mr-16 -mt-16 blur-3xl" />
+                
+                <div className="flex flex-col lg:flex-row items-end gap-6">
+                    
+                    {/* Report Type Selector */}
+                    <div className="w-full lg:w-72">
+                        <label className="block text-[10px] font-black text-slate-500 uppercase tracking-[0.2em] mb-4 ml-1">Tipe Laporan</label>
+                        <div className="relative group">
+                            <div className="absolute inset-y-0 left-5 flex items-center pointer-events-none text-blue-500 z-10 transition-colors group-focus-within:text-blue-400">
+                                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" /></svg>
+                            </div>
+                            <select 
+                                name="period" 
+                                value={summary.period} 
+                                onChange={(e) => handleFilterChange('period', e.target.value)} 
+                                className="w-full bg-[#0a0f1e] border border-slate-800 rounded-2xl pl-14 pr-10 py-4 text-[10px] font-black text-slate-400 focus:text-white focus:border-blue-500/50 outline-none uppercase tracking-[0.2em] appearance-none cursor-pointer shadow-inner"
+                            >
+                                <option value="daily">LAPORAN HARIAN (PER BULAN)</option>
+                                <option value="monthly">LAPORAN BULANAN (PER TAHUN)</option>
+                            </select>
+                            <div className="absolute inset-y-0 right-5 flex items-center pointer-events-none text-slate-700">
+                                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" /></svg>
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Period Selector (Month/Year) */}
+                    <div className="flex-1 w-full">
+                        <label className="block text-[10px] font-black text-slate-500 uppercase tracking-[0.2em] mb-4 ml-1">
+                            {summary.period === 'daily' ? 'Pilih Bulan Laporan' : 'Pilih Tahun Laporan'}
+                        </label>
+                        <div className="relative group">
+                            <div className="absolute inset-y-0 left-5 flex items-center pointer-events-none text-emerald-500 z-10 transition-transform group-focus-within:scale-110">
+                                <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
+                            </div>
+                            
+                            {summary.period === 'daily' ? (
+                                <Flatpickr
+                                    value={summary.month}
+                                    onChange={([date]) => {
+                                        if (date) {
+                                            const val = date.getFullYear() + '-' + String(date.getMonth() + 1).padStart(2, '0');
+                                            handleFilterChange('month', val);
+                                        }
+                                    }}
+                                    options={{
+                                        locale: Indonesian,
+                                        plugins: [
+                                            new monthSelectPlugin({
+                                                shorthand: true,
+                                                dateFormat: "Y-m",
+                                                altFormat: "F Y",
+                                                theme: "dark"
+                                            })
+                                        ],
+                                        disableMobile: "true"
+                                    }}
+                                    className="w-full bg-[#0a0f1e] border border-slate-800 rounded-2xl pl-14 pr-6 py-4 text-sm font-black text-white outline-none focus:border-blue-500/50 focus:ring-4 focus:ring-blue-500/5 transition-all shadow-inner uppercase tracking-widest cursor-pointer placeholder-slate-800"
+                                />
+                            ) : (
+                                <select 
+                                    name="month" 
+                                    value={summary.month.substring(0, 4)} 
+                                    onChange={(e) => handleFilterChange('month', `${e.target.value}-01`)} 
+                                    className="w-full bg-[#0a0f1e] border border-slate-800 rounded-2xl pl-14 pr-10 py-4 text-[10px] font-black text-slate-400 focus:text-white focus:border-blue-500/50 outline-none uppercase tracking-[0.2em] appearance-none cursor-pointer shadow-inner"
+                                >
+                                    {[0, 1, 2, 3, 4, 5].map(y => {
+                                        const year = new Date().getFullYear() - y;
+                                        return <option key={year} value={year}>{year}</option>
+                                    })}
+                                </select>
+                            )}
+                            
+                            {summary.period === 'monthly' && (
+                                <div className="absolute inset-y-0 right-5 flex items-center pointer-events-none text-slate-700">
+                                    <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" /></svg>
+                                </div>
+                            )}
+                        </div>
+                    </div>
+
+                    {/* Print Button */}
+                    <div className="flex gap-3 w-full lg:w-auto">
+                        <button 
+                            onClick={() => window.print()} 
+                            className="flex-1 lg:flex-none px-10 py-4 rounded-2xl font-black text-[10px] uppercase tracking-[0.3em] bg-blue-600 text-white hover:bg-blue-500 transition-all shadow-lg shadow-blue-600/20 active:scale-95 flex items-center justify-center gap-3"
+                        >
+                            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" /></svg>
+                            Cetak Laporan
+                        </button>
+                    </div>
                 </div>
             </div>
 

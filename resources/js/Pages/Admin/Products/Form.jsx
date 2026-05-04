@@ -25,101 +25,197 @@ export default function ProductForm({ product, categories, units }) {
             : post(route('admin.products.store'));
     };
 
-    const Field = ({ label, error, children }) => (
-        <div>
-            <label className="block text-xs font-medium text-slate-400 mb-1.5">{label}</label>
-            {children}
-            {error && <p className="text-xs text-red-400 mt-1">{error}</p>}
-        </div>
-    );
-
-    const inputCls = (err) =>
-        `w-full bg-slate-800 border ${err ? 'border-red-500' : 'border-slate-700'} rounded-xl px-4 py-2.5 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-cyan-500 transition-colors`;
-
     return (
-        <AdminLayout header={isEdit ? 'Edit Produk' : 'Tambah Produk'}>
+        <AdminLayout header={isEdit ? 'Koreksi Data Obat' : 'Registrasi Obat Baru'}>
             <Head title={isEdit ? 'Edit Produk' : 'Tambah Produk'} />
 
-            <div className="max-w-2xl">
-                <form onSubmit={submit} className="space-y-6">
-                    <div className="bg-slate-900 rounded-2xl p-6 border border-slate-800 space-y-5">
-                        <h3 className="text-sm font-semibold text-slate-400 uppercase tracking-widest">Informasi Dasar</h3>
+            <div className="max-w-5xl mx-auto">
+                <form onSubmit={submit} className="flex flex-col lg:flex-row gap-8">
+                    
+                    {/* Left: Main Info */}
+                    <div className="flex-1 space-y-6">
+                        <div className="bg-[#0f172a] border border-slate-800 rounded-[2rem] p-8 shadow-2xl relative overflow-hidden">
+                            <div className="flex items-center gap-3 mb-8">
+                                <div className="w-1 h-6 bg-blue-500 rounded-full shadow-lg shadow-blue-500/50" />
+                                <h3 className="text-[10px] font-black text-slate-400 uppercase tracking-[0.3em]">Identitas & Klasifikasi</h3>
+                            </div>
 
-                        <Field label="Nama Produk *" error={errors.name}>
-                            <input value={data.name} onChange={e => setData('name', e.target.value)} className={inputCls(errors.name)} placeholder="Contoh: Paracetamol 500mg" />
-                        </Field>
+                            <div className="space-y-6">
+                                <div>
+                                    <label className="block text-[10px] font-black text-slate-500 uppercase tracking-[0.2em] mb-3">Nama Lengkap Obat <span className="text-blue-500">*</span></label>
+                                    <input 
+                                        value={data.name} 
+                                        onChange={e => setData('name', e.target.value)} 
+                                        className={`w-full bg-[#0a0f1e] border ${errors.name ? 'border-rose-500' : 'border-slate-800'} focus:border-blue-500/50 rounded-xl px-4 py-4 text-sm font-bold text-white outline-none transition-all shadow-inner placeholder-slate-900`}
+                                        placeholder="Contoh: Paracetamol 500mg Forte" 
+                                    />
+                                    {errors.name && <p className="text-[10px] font-black text-rose-500 uppercase tracking-widest mt-2">{errors.name}</p>}
+                                </div>
 
-                        <div className="grid grid-cols-2 gap-4">
-                            <Field label="Kategori *" error={errors.category_id}>
-                                <select value={data.category_id} onChange={e => setData('category_id', e.target.value)} className={inputCls(errors.category_id)}>
-                                    <option value="">Pilih Kategori</option>
-                                    {categories.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
-                                </select>
-                            </Field>
-                            <Field label="Satuan *" error={errors.unit_id}>
-                                <select value={data.unit_id} onChange={e => setData('unit_id', e.target.value)} className={inputCls(errors.unit_id)}>
-                                    <option value="">Pilih Satuan</option>
-                                    {units.map(u => <option key={u.id} value={u.id}>{u.name}</option>)}
-                                </select>
-                            </Field>
+                                <div className="grid grid-cols-2 gap-6">
+                                    <div>
+                                        <label className="block text-[10px] font-black text-slate-500 uppercase tracking-[0.2em] mb-3">Kategori Klinis <span className="text-blue-500">*</span></label>
+                                        <select 
+                                            value={data.category_id} 
+                                            onChange={e => setData('category_id', e.target.value)} 
+                                            className="w-full bg-[#0a0f1e] border border-slate-800 focus:border-blue-500/50 rounded-xl px-4 py-4 text-sm font-bold text-white outline-none transition-all shadow-inner appearance-none"
+                                        >
+                                            <option value="">Pilih Kategori</option>
+                                            {categories.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label className="block text-[10px] font-black text-slate-500 uppercase tracking-[0.2em] mb-3">Satuan Ukur <span className="text-blue-500">*</span></label>
+                                        <select 
+                                            value={data.unit_id} 
+                                            onChange={e => setData('unit_id', e.target.value)} 
+                                            className="w-full bg-[#0a0f1e] border border-slate-800 focus:border-blue-500/50 rounded-xl px-4 py-4 text-sm font-bold text-white outline-none transition-all shadow-inner appearance-none"
+                                        >
+                                            <option value="">Pilih Satuan</option>
+                                            {units.map(u => <option key={u.id} value={u.id}>{u.name}</option>)}
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div className="grid grid-cols-2 gap-6">
+                                    <div>
+                                        <label className="block text-[10px] font-black text-slate-500 uppercase tracking-[0.2em] mb-3">Kode Barcode / EAN <span className="text-blue-500">*</span></label>
+                                        <input 
+                                            value={data.barcode} 
+                                            onChange={e => setData('barcode', e.target.value)} 
+                                            className="w-full bg-[#0a0f1e] border border-slate-800 focus:border-blue-500/50 rounded-xl px-4 py-4 text-sm font-bold text-white outline-none transition-all shadow-inner uppercase font-mono tracking-widest"
+                                            placeholder="SCAN BARCODE..." 
+                                        />
+                                    </div>
+                                    <div>
+                                        <label className="block text-[10px] font-black text-slate-500 uppercase tracking-[0.2em] mb-3">SKU Internal (Opsional)</label>
+                                        <input 
+                                            value={data.sku} 
+                                            onChange={e => setData('sku', e.target.value)} 
+                                            className="w-full bg-[#0a0f1e] border border-slate-800 focus:border-blue-500/50 rounded-xl px-4 py-4 text-sm font-bold text-white outline-none transition-all shadow-inner uppercase"
+                                            placeholder="KODE-LOG-001" 
+                                        />
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <label className="block text-[10px] font-black text-slate-500 uppercase tracking-[0.2em] mb-3">Deskripsi Produk</label>
+                                    <textarea 
+                                        value={data.description} 
+                                        onChange={e => setData('description', e.target.value)} 
+                                        rows={4} 
+                                        className="w-full bg-[#0a0f1e] border border-slate-800 focus:border-blue-500/50 rounded-xl px-4 py-4 text-sm font-bold text-white outline-none transition-all shadow-inner resize-none placeholder-slate-900" 
+                                        placeholder="Keterangan dosis, kontraindikasi, atau cara penggunaan..." 
+                                    />
+                                </div>
+                            </div>
                         </div>
 
-                        <div className="grid grid-cols-2 gap-4">
-                            <Field label="Barcode *" error={errors.barcode}>
-                                <input value={data.barcode} onChange={e => setData('barcode', e.target.value)} className={inputCls(errors.barcode)} placeholder="Scan atau ketik barcode" />
-                            </Field>
-                            <Field label="SKU" error={errors.sku}>
-                                <input value={data.sku} onChange={e => setData('sku', e.target.value)} className={inputCls(errors.sku)} placeholder="Opsional" />
-                            </Field>
-                        </div>
+                        <div className="bg-[#0f172a] border border-slate-800 rounded-[2rem] p-8 shadow-2xl relative overflow-hidden">
+                            <div className="flex items-center gap-3 mb-8">
+                                <div className="w-1 h-6 bg-emerald-500 rounded-full shadow-lg shadow-emerald-500/50" />
+                                <h3 className="text-[10px] font-black text-slate-400 uppercase tracking-[0.3em]">Nilai Ekonomi & Harga</h3>
+                            </div>
 
-                        <Field label="Deskripsi" error={errors.description}>
-                            <textarea value={data.description} onChange={e => setData('description', e.target.value)} rows={3} className={inputCls(errors.description)} placeholder="Keterangan tambahan..." />
-                        </Field>
+                            <div className="grid grid-cols-2 gap-6">
+                                <div>
+                                    <label className="block text-[10px] font-black text-slate-500 uppercase tracking-[0.2em] mb-3">Harga Beli Dasar (Rp) <span className="text-emerald-500">*</span></label>
+                                    <div className="relative">
+                                        <div className="absolute inset-y-0 left-4 flex items-center pointer-events-none text-slate-600 font-bold text-xs">Rp</div>
+                                        <input 
+                                            type="number" 
+                                            value={data.purchase_price} 
+                                            onChange={e => setData('purchase_price', e.target.value)} 
+                                            className="w-full bg-[#0a0f1e] border border-slate-800 focus:border-emerald-500/50 rounded-xl pl-12 pr-4 py-4 text-sm font-black text-white outline-none transition-all shadow-inner"
+                                            placeholder="0"
+                                        />
+                                    </div>
+                                </div>
+                                <div>
+                                    <label className="block text-[10px] font-black text-slate-500 uppercase tracking-[0.2em] mb-3">Harga Jual Publik (Rp) <span className="text-emerald-500">*</span></label>
+                                    <div className="relative">
+                                        <div className="absolute inset-y-0 left-4 flex items-center pointer-events-none text-slate-600 font-bold text-xs">Rp</div>
+                                        <input 
+                                            type="number" 
+                                            value={data.selling_price} 
+                                            onChange={e => setData('selling_price', e.target.value)} 
+                                            className="w-full bg-[#0a0f1e] border border-slate-800 focus:border-emerald-500/50 rounded-xl pl-12 pr-4 py-4 text-sm font-black text-white outline-none transition-all shadow-inner"
+                                            placeholder="0"
+                                        />
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
                     </div>
 
-                    <div className="bg-slate-900 rounded-2xl p-6 border border-slate-800 space-y-5">
-                        <h3 className="text-sm font-semibold text-slate-400 uppercase tracking-widest">Harga & Stok</h3>
+                    {/* Right: Meta Info */}
+                    <div className="lg:w-80 space-y-6">
+                        <div className="bg-[#0f172a] border border-slate-800 rounded-[2rem] p-8 shadow-2xl relative overflow-hidden">
+                            <div className="flex items-center gap-3 mb-8">
+                                <div className="w-1 h-6 bg-amber-500 rounded-full shadow-lg shadow-amber-500/50" />
+                                <h3 className="text-[10px] font-black text-slate-400 uppercase tracking-[0.3em]">Logistik & Expiry</h3>
+                            </div>
 
-                        <div className="grid grid-cols-2 gap-4">
-                            <Field label="Harga Beli (Rp) *" error={errors.purchase_price}>
-                                <input type="number" min="0" value={data.purchase_price} onChange={e => setData('purchase_price', e.target.value)} className={inputCls(errors.purchase_price)} placeholder="0" />
-                            </Field>
-                            <Field label="Harga Jual (Rp) *" error={errors.selling_price}>
-                                <input type="number" min="0" value={data.selling_price} onChange={e => setData('selling_price', e.target.value)} className={inputCls(errors.selling_price)} placeholder="0" />
-                            </Field>
+                            <div className="space-y-6">
+                                {!isEdit && (
+                                    <div>
+                                        <label className="block text-[10px] font-black text-slate-500 uppercase tracking-[0.2em] mb-3">Stok Awal</label>
+                                        <input 
+                                            type="number" 
+                                            value={data.stock} 
+                                            onChange={e => setData('stock', e.target.value)} 
+                                            className="w-full bg-[#0a0f1e] border border-slate-800 focus:border-amber-500/50 rounded-xl px-4 py-4 text-sm font-black text-white outline-none transition-all shadow-inner"
+                                        />
+                                    </div>
+                                )}
+                                <div>
+                                    <label className="block text-[10px] font-black text-slate-500 uppercase tracking-[0.2em] mb-3">Batas Stok Minimum</label>
+                                    <input 
+                                        type="number" 
+                                        value={data.min_stock} 
+                                        onChange={e => setData('min_stock', e.target.value)} 
+                                        className="w-full bg-[#0a0f1e] border border-slate-800 focus:border-amber-500/50 rounded-xl px-4 py-4 text-sm font-black text-white outline-none transition-all shadow-inner"
+                                    />
+                                    <p className="text-[8px] font-bold text-slate-600 mt-2 uppercase tracking-widest leading-relaxed">Sistem akan memberi peringatan jika stok di bawah angka ini.</p>
+                                </div>
+                                <div>
+                                    <label className="block text-[10px] font-black text-slate-500 uppercase tracking-[0.2em] mb-3">Tanggal Kadaluarsa</label>
+                                    <input 
+                                        type="date" 
+                                        value={data.expired_at} 
+                                        onChange={e => setData('expired_at', e.target.value)} 
+                                        onClick={(e) => e.target.showPicker()}
+                                        className="w-full bg-[#0a0f1e] border border-slate-800 focus:border-blue-500/50 rounded-xl px-4 py-4 text-xs font-black text-white outline-none transition-all shadow-inner uppercase tracking-widest cursor-pointer"
+                                    />
+                                </div>
+
+                                <div className="pt-4 border-t border-slate-800">
+                                    <label className="flex items-center justify-between cursor-pointer group">
+                                        <span className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] group-hover:text-slate-200 transition-colors">Aktifkan Produk</span>
+                                        <div className={`w-12 h-6 rounded-full transition-all duration-500 p-1 ${data.is_active ? 'bg-blue-600 shadow-lg shadow-blue-600/30' : 'bg-slate-800'}`}
+                                             onClick={() => setData('is_active', !data.is_active)}>
+                                            <div className={`w-4 h-4 bg-white rounded-full transition-all duration-500 shadow-md ${data.is_active ? 'translate-x-6' : 'translate-x-0'}`} />
+                                        </div>
+                                    </label>
+                                </div>
+                            </div>
                         </div>
 
-                        {!isEdit && (
-                            <div className="grid grid-cols-2 gap-4">
-                                <Field label="Stok Awal *" error={errors.stock}>
-                                    <input type="number" min="0" value={data.stock} onChange={e => setData('stock', e.target.value)} className={inputCls(errors.stock)} />
-                                </Field>
-                                <Field label="Stok Minimum (Alert)" error={errors.min_stock}>
-                                    <input type="number" min="0" value={data.min_stock} onChange={e => setData('min_stock', e.target.value)} className={inputCls(errors.min_stock)} />
-                                </Field>
-                            </div>
-                        )}
-
-                        <Field label="Tanggal Kadaluarsa" error={errors.expired_at}>
-                            <input type="date" value={data.expired_at} onChange={e => setData('expired_at', e.target.value)} className={inputCls(errors.expired_at)} />
-                        </Field>
-
-                        <label className="flex items-center gap-3 cursor-pointer">
-                            <div className={`w-10 h-6 rounded-full transition-colors ${data.is_active ? 'bg-cyan-500' : 'bg-slate-700'} relative`}
-                                 onClick={() => setData('is_active', !data.is_active)}>
-                                <div className={`absolute top-1 w-4 h-4 bg-white rounded-full transition-transform ${data.is_active ? 'translate-x-5' : 'translate-x-1'}`} />
-                            </div>
-                            <span className="text-sm text-slate-300">Produk Aktif</span>
-                        </label>
-                    </div>
-
-                    <div className="flex items-center gap-4">
-                        <button type="submit" disabled={processing}
-                            className="px-8 py-3 rounded-xl font-semibold bg-gradient-to-r from-cyan-500 to-blue-600 text-white hover:opacity-90 disabled:opacity-50 transition-opacity">
-                            {processing ? 'Menyimpan...' : isEdit ? 'Perbarui Produk' : 'Simpan Produk'}
-                        </button>
-                        <Link href={route('admin.products.index')} className="text-sm text-slate-500 hover:text-slate-300 transition-colors">Batal</Link>
+                        <div className="space-y-4">
+                            <button 
+                                type="submit" 
+                                disabled={processing}
+                                className="w-full py-5 rounded-[1.5rem] font-black text-[11px] uppercase tracking-[0.4em] bg-blue-600 text-white hover:bg-blue-500 transition-all shadow-2xl shadow-blue-600/20 active:scale-[0.98] disabled:opacity-50"
+                            >
+                                {processing ? 'MEMPROSES...' : isEdit ? 'PERBARUI DATA' : 'REGISTRASI OBAT'}
+                            </button>
+                            <Link 
+                                href={route('admin.products.index')} 
+                                className="block w-full py-4 text-center rounded-[1.5rem] font-black text-[10px] uppercase tracking-[0.2em] text-slate-500 hover:text-slate-100 hover:bg-slate-800 transition-all"
+                            >
+                                Batalkan
+                            </Link>
+                        </div>
                     </div>
                 </form>
             </div>

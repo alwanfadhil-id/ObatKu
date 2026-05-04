@@ -11,6 +11,16 @@ ObatKu adalah aplikasi manajemen apotek modern berbasis web yang dirancang untuk
 - **Manajemen Pengguna**: Sistem berbasis peran (Admin & Kasir) dengan kontrol akses yang ketat.
 - **Keamanan Data**: Perlindungan terhadap *race condition* stok menggunakan Database Locking.
 
+## 💎 Clinical Standards & Data Integrity
+
+Sistem ini dirancang dengan standar tinggi untuk menjaga akurasi data apotek:
+
+1.  **Clinical UX System**: Antarmuka yang konsisten menggunakan palet warna *dark-themed* yang dioptimalkan untuk mengurangi kelelahan mata staf medis (SIMRS Style).
+2.  **Audit Trail (Riwayat Aktivitas)**: Pencatatan otomatis setiap mutasi stok (masuk/keluar) dengan sistem *log* yang kebal terhadap penghapusan produk (Data History Persistence).
+3.  **Soft Delete (Sistem Arsip)**: Data produk, kategori, dan satuan yang dihapus tidak benar-benar hilang, melainkan **Terarsip**. Ini menjaga integritas laporan penjualan lama agar tetap memiliki referensi data yang jelas.
+4.  **Snapshot Integrity**: Nama produk dan harga saat transaksi dikunci secara permanen di dalam invoice, sehingga perubahan data di masa depan tidak merusak laporan sejarah.
+5.  **Deletion Guard**: Keamanan berlapis yang mencegah penghapusan parameter (kategori/satuan) jika masih memiliki relasi produk aktif, guna mencegah *error* sistem.
+
 ## 🛠️ Tech Stack
 
 - **Backend**: Laravel 11 (PHP 8.2+)

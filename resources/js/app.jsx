@@ -1,4 +1,6 @@
 import '../css/app.css';
+import 'flatpickr/dist/flatpickr.css';
+import 'flatpickr/dist/plugins/monthSelect/style.css';
 import './bootstrap';
 
 import { createInertiaApp } from '@inertiajs/react';

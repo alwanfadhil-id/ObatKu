@@ -65,8 +65,8 @@ class StockController extends Controller
             }
         });
 
-        return redirect()->route('admin.products.show', $product)
-            ->with('success', "Restock {$validated['quantity']} unit berhasil dicatat.");
+        return redirect()->route('admin.products.index')
+            ->with('success', "Stok {$product->name} berhasil ditambah sebanyak {$validated['quantity']} unit.");
     }
 
     /**
@@ -75,7 +75,10 @@ class StockController extends Controller
      */
     public function index(Request $request): Response
     {
-        $movements = StockMovement::with(['product:id,name,barcode', 'user:id,name'])
+        $movements = StockMovement::with([
+            'product' => fn($q) => $q->withTrashed()->select('id', 'name', 'barcode', 'deleted_at'),
+            'user:id,name'
+        ])
             ->when($request->input('type'), fn ($q, $type) => $q->where('type', $type))
             ->when($request->input('product_id'), fn ($q, $id) => $q->where('product_id', $id))
             ->latest()
